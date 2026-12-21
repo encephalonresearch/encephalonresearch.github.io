@@ -271,9 +271,29 @@ body {
   border-bottom-color: var(--accent);
 }
 
+.status-note {
+  margin: 1.55rem 0 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  flex-shrink: 0;
+  transform: translateY(-1px);
+  box-shadow: 0 0 10px rgba(212, 140, 85, 0.55);
+}
+
 /* Quiet Floating Footer */
 .quiet-footer {
-  margin-top: 2.2rem;
+  margin-top: 1.85rem;
   padding-top: 1.2rem;
   border-top: 1px solid var(--rule);
   display: flex;
