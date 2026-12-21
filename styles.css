@@ -376,16 +376,47 @@ button:focus-visible {
    ========================================================================== */
 
 @media (max-width: 780px) {
+  .masthead {
+    padding: 1.25rem 1.35rem;
+  }
+
+  .cosmos-layer {
+    top: 36px;
+    bottom: auto;
+    height: clamp(320px, 50svh, 460px);
+  }
+
+  .cosmos-img {
+    object-position: 50% 18%;
+  }
+
+  .cosmos-dissolve {
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(var(--bg-rgb), 0.72) 0%,
+        rgba(var(--bg-rgb), 0.14) 9%,
+        rgba(var(--bg-rgb), 0) 24%,
+        rgba(var(--bg-rgb), 0.45) 39%,
+        rgb(var(--bg-rgb)) 52%,
+        rgb(var(--bg-rgb)) 100%
+      ),
+      radial-gradient(
+        130% 55% at 50% 22%,
+        rgba(var(--bg-rgb), 0) 32%,
+        rgba(var(--bg-rgb), 0.65) 85%,
+        rgb(var(--bg-rgb)) 100%
+      );
+  }
+
   .horizon-stage {
-    padding-top: 32svh;
+    justify-content: flex-start;
+    padding-top: clamp(235px, 31svh, 290px);
+    padding-bottom: 3rem;
   }
 }
 
 @media (max-width: 500px) {
-  .horizon-stage {
-    padding-top: 28svh;
-  }
-
   .headline {
     font-size: clamp(2.05rem, 9.2vw, 2.7rem);
   }
