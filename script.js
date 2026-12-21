@@ -2,9 +2,10 @@
   const cosmosLayer = document.getElementById("cosmos-layer");
   const copyBtn = document.getElementById("copy-email");
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-  // Whisper-quiet pointer depth drift on the Solar Corona backdrop
-  if (cosmosLayer && !prefersReducedMotion) {
+  // Whisper-quiet pointer depth drift on desktop only
+  if (cosmosLayer && !prefersReducedMotion && hasFinePointer) {
     let rafId = null;
     let targetX = 0;
     let targetY = 0;
