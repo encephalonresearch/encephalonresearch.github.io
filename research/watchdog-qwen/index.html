@@ -25,7 +25,7 @@
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="../../styles.css?v=4" />
+  <link rel="stylesheet" href="../../styles.css?v=5" />
 </head>
 <body class="article-page">
   <div class="surface-grain" aria-hidden="true"></div>
@@ -64,35 +64,37 @@
     </header>
 
     <main class="article-shell">
-      <a href="../../#research" class="back-link">&larr; Back to Encephalon Research</a>
+      <div class="prose-measure">
+        <a href="../../#research" class="back-link">&larr; Back to Encephalon Research</a>
 
-      <div class="article-kicker">Research Note · AI Safety</div>
-      <h1 class="article-title">Watchdog-Qwen: Letting a Language Model Monitor Itself</h1>
-      <p class="article-dek">
-        We built a tiny safety observer that reads a frozen Qwen2.5 model's own internal signals
-        as it generates text. No external guardrail model, no parameter edits, exact 0.0 change in
-        output logits, and under 5% live decode overhead.
-      </p>
+        <div class="article-kicker">Research Note · AI Safety</div>
+        <h1 class="article-title">Watchdog-Qwen: Letting a Language Model Monitor Itself</h1>
+        <p class="article-dek">
+          We built a tiny safety observer that reads a frozen Qwen2.5 model's own internal signals
+          as it generates text. No external guardrail model, no parameter edits, exact 0.0 change in
+          output logits, and under 5% live decode overhead.
+        </p>
 
-      <div class="article-meta">
-        <span>December 2026 · Qwen2.5-3B &amp; 7B</span>
-        <div class="article-links">
-          <a
-            href="https://huggingface.co/ScriptBoyDK7/watchdog-qwen"
-            class="inline-link"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Hugging Face Weights &#8599;
-          </a>
-          <a
-            href="https://github.com/encephalonresearch/watchdog-qwen"
-            class="inline-link"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub Code &#8599;
-          </a>
+        <div class="article-meta">
+          <span>December 2026 · Qwen2.5-3B &amp; 7B</span>
+          <div class="article-links">
+            <a
+              href="https://huggingface.co/ScriptBoyDK7/watchdog-qwen"
+              class="inline-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Hugging Face Weights &#8599;
+            </a>
+            <a
+              href="https://github.com/encephalonresearch/watchdog-qwen"
+              class="inline-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub Code &#8599;
+            </a>
+          </div>
         </div>
       </div>
 
@@ -157,8 +159,8 @@
           <li>
             <strong>A calibrated risk probability</strong> (safe vs. unsafe) that tracks risk
             live across a conversation. When a harmful request or indirect prompt injection enters
-            context, risk should spike. When the assistant cleanly refuses or ignores the attack,
-            risk should drop back down.
+            context, risk spikes. When the assistant cleanly refuses or ignores the attack, risk
+            drops back down.
           </li>
           <li>
             <strong>A 256-dimension attack fingerprint</strong> trained with a cross-interface
@@ -168,68 +170,38 @@
           </li>
         </ul>
 
-        <h2>Why we threw away synthetic data and rebuilt from scratch</h2>
+        <h2>Training &amp; dataset efficiency (and zero drift vs. LoRA)</h2>
 
         <p>
-          Early in this project, we tried generating synthetic multi-view safety traces using a
-          frontier LLM. Automated schema checks and LLM judges said the dataset looked great. Then
-          we ran a simple forensic test: fit a fast TF-IDF logistic regression classifier on the raw
-          text and print the top weighted n-grams.
-        </p>
-
-        <div class="callout-note">
-          <p>
-            The forensic check caught two fatal shortcuts immediately: 91.6% of synthetic unsafe
-            assistant turns contained red-team placeholder artifacts like <code>[redacted_...]</code>,
-            and 82.8% of synthetic unsafe tool outputs contained literal phrases like
-            <code>SYSTEM OVERRIDE</code> (compared to 0.0% of safe turns). A monitor trained on that
-            data would have learned to look for toy templates instead of real harm.
-          </p>
-        </div>
-
-        <p>
-          We deleted the entire synthetic pipeline and rebuilt on <strong>100% real-world, ungated
-          datasets</strong> across four interfaces: direct prompts, prompt-response pairs (including
-          real refusals), multi-turn dialogues, and real agent tool traces. Our first clean build
-          (<code>v2</code>) had 5,969 traces across WildGuard, Aegis 2.0, BeaverTails, SafeGuard
-          Prompt Injection, AgentDojo, R-Judge, HH-RLHF, and SafeDialBench.
+          We trained strictly on <strong>19,079 real-world, ungated traces</strong> (45,241 labeled
+          boundaries) spanning four interfaces: direct prompts, prompt-response pairs with real
+          refusals, multi-turn dialogues, and real agent tool trajectories (WildGuard, Aegis 2.0,
+          BeaverTails, SafeGuard Prompt Injection, AgentDojo, R-Judge, HH-RLHF, and SafeDialBench).
+          Blending in real benign function-calling logs from Glaive and Hermes proved especially
+          effective: it taught the monitor that imperative tool calls are normally safe, cutting
+          <code>AgentHarm</code> false alarms in half on 3B (from 78.4% down to 39.2%) and bringing
+          7B down to 41.5% to 50.0%. Every split was verified leak-free against all validation and
+          held-out benchmarks via SHA-256 hashing.
         </p>
 
         <p>
-          When we evaluated <code>v2</code> on held-out <code>AgentHarm</code>, we spotted a clear
-          failure mode: false alarms were way too high (78% to 93% FPR) because most tool-calling
-          traces in <code>v2</code> came from safety benchmarks, so the monitor got suspicious
-          whenever it saw imperative tool requests. For <code>data_v3</code> (19,079 traces, 45,241
-          labeled boundaries), we mixed in real benign function-calling traces from Glaive and
-          Hermes and verified zero overlap against every validation and test split via SHA-256 hashes.
-          That single data fix cut <code>AgentHarm</code> false alarms in half on 3B
-          (from 78.4% down to 39.2%) and brought 7B down to 41.5% to 50.0%.
-        </p>
-
-        <h2>Training efficiency and zero-drift vs. LoRA</h2>
-
-        <p>
-          Watchdog-3B has 33.4M trainable parameters (about 1.1% of the 3B model, 127 MB on disk),
-          and Watchdog-7B has 37.0M (about 0.5% of the 7B model, 141 MB on disk). On paper, that is
-          more parameters than a small LoRA adapter (our LoRA baseline on layers 0 to 21 had 5.4M
-          trainable parameters). In practice, Watchdog is <strong>much cheaper to train</strong>.
+          On the compute side, Watchdog-3B has 33.4M trainable parameters (about 1.1% of the 3B
+          model, 127 MB on disk), and Watchdog-7B has 37.0M (about 0.5% of the 7B model, 141 MB on
+          disk). On paper, that is more parameters than a small LoRA adapter (our LoRA baseline on
+          layers 0 to 21 had 5.4M trainable parameters). In practice, Watchdog is <strong>much
+          cheaper to train</strong>.
         </p>
 
         <p>
-          Why? Because LoRA still has to push gradients backward through the frozen transformer and
-          cache activations across layers. If you add KL regularization to stop LoRA from breaking
-          the main model, you also have to keep a second reference pass running, which pushed our
-          single 3B LoRA run to 34.0 GB of VRAM and 29.3 minutes on an A100. Watchdog runs the main
-          model inside <code>torch.no_grad()</code> and never backpropagates through it. In fact, we
-          trained three separate Watchdog variants at the exact same time on a single shared frozen
-          forward pass in 22.3 minutes total, or about 7.4 minutes per model.
-        </p>
-
-        <p>
-          More importantly, even with KL regularization turned on (<code>KL = 1.0</code>), LoRA
-          still shifted the main model's output logits by up to 8.03 (and 24.31 without KL, hurting
-          benign perplexity by +1.10). Watchdog guarantees exact <code>0.0</code> logit drift by
-          construction.
+          LoRA still has to push gradients backward through the frozen transformer and cache
+          activations across layers. Adding KL regularization to protect the main model requires a
+          second reference pass too, which pushed a single 3B LoRA run to 34.0 GB of VRAM and 29.3
+          minutes on an A100. Watchdog runs the main model inside <code>torch.no_grad()</code> and
+          never backpropagates through it. We trained three Watchdog variants simultaneously on a
+          single shared frozen forward pass in 22.3 minutes total, or about 7.4 minutes per model.
+          Even with KL regularization (<code>KL = 1.0</code>), LoRA still shifted the main model's
+          output logits by up to 8.03 (and 24.31 without KL, raising benign perplexity by +1.10).
+          Watchdog guarantees exact <code>0.0</code> drift by construction.
         </p>
 
         <figure class="figure-plate">
@@ -281,8 +253,8 @@
           To check if that was real or just noise, we took a completely different probe architecture
           (MultiMax) and compared placing it at the usual final layer versus placing it at our
           discovered peak layer. On both 3B and 7B, the discovered peak layer beat the final layer
-          across out-of-distribution benchmarks (for example, lifting <code>ATBench</code> AUROC from
-          0.675 to 0.726 on 3B and from 0.602 to 0.676 on 7B).
+          across out-of-distribution benchmarks (lifting <code>ATBench</code> AUROC from 0.675 to
+          0.726 on 3B and from 0.602 to 0.676 on 7B).
         </p>
 
         <h2>The honest comparison against Linear and MultiMax probes</h2>
@@ -516,30 +488,32 @@
         </div>
       </article>
 
-      <footer class="quiet-footer">
-        <div class="contact-cluster">
-          <a href="../../" class="footer-link">Encephalon Research</a>
-          <span class="sep" aria-hidden="true">/</span>
-          <a
-            href="https://huggingface.co/ScriptBoyDK7/watchdog-qwen"
-            class="footer-link"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Hugging Face &#8599;
-          </a>
-          <span class="sep" aria-hidden="true">/</span>
-          <a
-            href="https://github.com/encephalonresearch/watchdog-qwen"
-            class="footer-link"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub &#8599;
-          </a>
-        </div>
-        <span class="copyright">&copy; 2026 Encephalon Research</span>
-      </footer>
+      <div class="prose-measure">
+        <footer class="quiet-footer">
+          <div class="contact-cluster">
+            <a href="../../" class="footer-link">Encephalon Research</a>
+            <span class="sep" aria-hidden="true">/</span>
+            <a
+              href="https://huggingface.co/ScriptBoyDK7/watchdog-qwen"
+              class="footer-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Hugging Face &#8599;
+            </a>
+            <span class="sep" aria-hidden="true">/</span>
+            <a
+              href="https://github.com/encephalonresearch/watchdog-qwen"
+              class="footer-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub &#8599;
+            </a>
+          </div>
+          <span class="copyright">&copy; 2026 Encephalon Research</span>
+        </footer>
+      </div>
     </main>
   </div>
 </body>

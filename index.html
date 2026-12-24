@@ -25,7 +25,7 @@
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500&family=IBM+Plex+Mono:wght@400&family=Plus+Jakarta+Sans:wght@400;500&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <!-- Subtle analog silver-halide grain -->
@@ -138,69 +138,45 @@
           </p>
         </div>
 
-        <p class="status-note">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>
-            First research release is live:
-            <a href="./research/watchdog-qwen/" class="inline-link">Watchdog-Qwen</a>,
-            a built-in safety self-monitor for Qwen2.5-3B and 7B.
-          </span>
-        </p>
-      </section>
-    </main>
+        <!-- Quiet, borderless research index -->
+        <section class="research-index" id="research" aria-label="Research">
+          <h2 class="research-label">Research</h2>
 
-    <!-- Extended Research & Writing Section -->
-    <section class="research-band" id="research" aria-label="Research">
-      <div class="research-inner">
-        <div class="section-header">
-          <span class="section-kicker">Research</span>
-          <span class="section-meta">Notes &amp; Open Weights</span>
-        </div>
-
-        <div class="research-list">
-          <article class="research-card">
-            <div class="card-meta">
-              <span class="card-tag">AI Safety</span>
-              <span class="sep">/</span>
-              <span>December 2026</span>
-              <span class="sep">/</span>
-              <span>Qwen2.5-3B &amp; 7B</span>
-            </div>
-
-            <h2 class="card-title">
-              <a href="./research/watchdog-qwen/">
-                Watchdog-Qwen: Letting a Language Model Monitor Itself Without Changing a Single Weight
+          <article class="research-entry">
+            <div class="entry-head">
+              <a href="./research/watchdog-qwen/" class="entry-title">
+                Watchdog-Qwen: Letting a Language Model Monitor Itself
               </a>
-            </h2>
-
-            <p class="card-excerpt">
-              Instead of calling a separate guardrail model or fine-tuning the main LLM, we trained a small
-              parallel observer that reads a frozen model's own internal signals as it runs. It adds under 5%
-              decode overhead, introduces exact 0.0 output drift, beats Qwen3Guard-8B by 16.5 points on long
-              agent traces, and supports 5-shot custom tripwires without retraining.
+              <span class="entry-date">Dec 2026</span>
+            </div>
+            <p class="entry-summary">
+              A tiny parallel observer that reads a frozen Qwen2.5-3B or 7B model's own internal
+              signals to flag unsafe turns and hijacked agents, with exact 0.0 output drift and
+              under 5% live decode overhead.
             </p>
-
-            <div class="card-actions">
-              <a href="./research/watchdog-qwen/" class="card-link-primary">Read the post &rarr;</a>
+            <div class="entry-links">
+              <a href="./research/watchdog-qwen/" class="footer-link">Read post</a>
+              <span class="sep" aria-hidden="true">/</span>
               <a
                 href="https://huggingface.co/ScriptBoyDK7/watchdog-qwen"
-                class="card-link-secondary"
+                class="footer-link"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Hugging Face &#8599;
+                Weights &#8599;
               </a>
+              <span class="sep" aria-hidden="true">/</span>
               <a
                 href="https://github.com/encephalonresearch/watchdog-qwen"
-                class="card-link-secondary"
+                class="footer-link"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                GitHub &#8599;
+                Code &#8599;
               </a>
             </div>
           </article>
-        </div>
+        </section>
 
         <footer class="quiet-footer">
           <div class="contact-cluster">
@@ -237,10 +213,10 @@
           </div>
           <span class="copyright">&copy; 2026 Encephalon Research</span>
         </footer>
-      </div>
-    </section>
+      </section>
+    </main>
   </div>
 
-  <script src="./script.js?v=4"></script>
+  <script src="./script.js?v=5"></script>
 </body>
 </html>
